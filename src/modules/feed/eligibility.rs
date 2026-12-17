@@ -1,0 +1,5 @@
+/// Eligibility is enforced in the SQL candidate query before ranking. This struct mirrors
+/// the policy gate and is used by unit tests and future candidate-source implementations.
+#[derive(Clone,Copy,Debug,Default)]pub struct Eligibility{pub published:bool,pub not_deleted:bool,pub moderation_clear:bool,pub audience_allowed:bool,pub profile_allowed:bool,pub not_blocked:bool,pub not_muted:bool,pub community_member:bool,pub not_recently_hidden:bool}
+pub fn allowed(e:Eligibility)->bool{e.published&&e.not_deleted&&e.moderation_clear&&e.audience_allowed&&e.profile_allowed&&e.not_blocked&&e.not_muted&&e.community_member&&e.not_recently_hidden}
+#[cfg(test)]mod tests{use super::*;#[test]fn any_failed_policy_gate_excludes_content(){let e=Eligibility{published:true,not_deleted:true,moderation_clear:true,audience_allowed:true,profile_allowed:true,not_blocked:true,not_muted:true,community_member:true,not_recently_hidden:true};assert!(allowed(e));assert!(!allowed(Eligibility{not_blocked:false,..e}));}}
